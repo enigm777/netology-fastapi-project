@@ -1,2 +1,74 @@
 # netology-fastapi-project
-Итоговое задание по разработке информационных систем
+
+итоговый проект. тут два микросервиса на fastapi, оба в докере, данные хранятся в sqlite в томах
+
+## что тут есть
+
+папка todo-service — это сервис задач (todo list)
+папка shorturl-service — это сервис коротких ссылок
+
+в каждой папке лежит:
+- main.py — сам код сервиса
+- requirements.txt — зависимости (fastapi и uvicorn)
+- Dockerfile — чтобы собрать образ
+
+еще в корне есть docker-compose.yml чтобы запустить оба сразу
+
+## как запустить
+
+первый способ, через docker-compose:
+
+docker compose up --build
+
+после этого todo будет на http://localhost:8000 а shorturl на http://localhost:8001
+
+второй способ, вручную:
+
+сначала надо создать тома:
+
+docker volume create todo_data
+docker volume create shorturl_data
+
+потом запустить контейнеры:
+
+docker run -d -p 8000:80 -v todo_data:/app/data todo-service
+docker run -d -p 8001:80 -v shorturl_data:/app/data shorturl-service
+
+## todo-сервис
+
+что умеет (все начинается с /items):
+
+- POST /items — создать задачу, например {"title": "купить хлеб", "description": "батон"}
+- GET /items — показать все задачи
+- GET /items/1 — показать одну задачу по номеру
+- PUT /items/1 — изменить задачу, можно прислать только то что меняем, например {"completed": true}
+- DELETE /items/1 — удалить задачу
+
+пример как создать задачу через curl:
+
+curl -X POST http://localhost:8000/items -H "Content-Type: application/json" -d '{"title": "купить хлеб"}'
+
+документация сваггера тут: http://localhost:8000/docs
+
+## shorturl-сервис
+
+что умеет:
+
+- POST /shorten — сделать из длинной ссылки короткую. присылаешь {"url": "https://пример.очень/длинная/ссылка"} и получаешь short_id
+- GET /stats/shortid — посмотреть инфу про ссылку (полный url и прочее)
+- GET /shortid — если перейти по короткой ссылке то перекинет на полный url
+
+пример:
+
+curl -X POST http://localhost:8001/shorten -H "Content-Type: application/json" -d '{"url": "https://yandex.ru"}'
+
+вернется что-то типа {"short_id": "a1b2c3", ...} и тогда можно проверить:
+
+curl http://localhost:8001/stats/a1b2c3
+curl -L http://localhost:8001/a1b2c3
+
+документация: http://localhost:8001/docs
+
+## про данные
+
+оба сервиса хранят все в sqlite. файл базы лежит в /app/data внутри контейнера, а эта папка подключена как именованный том (todo_data и shorturl_data). поэтому если контейнер перезапустить данные не пропадут, это проверялось
