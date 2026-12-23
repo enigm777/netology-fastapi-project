@@ -81,3 +81,23 @@ cd shorturl-service && python -m pytest test_shorturl.py -v
 ## про данные
 
 оба сервиса хранят все в sqlite. файл базы лежит в /app/data внутри контейнера, а эта папка подключена как именованный том (todo_data и shorturl_data). поэтому если контейнер перезапустить данные не пропадут - проверил локально
+
+## jenkins
+
+в корне лежит Jenkinsfile. это пайплайн который сначала гоняет тесты (если галочка RUN_TESTS включена), потом собирает оба docker-образа и пушит их в docker hub.
+
+еще перед тестами есть стадия статического анализа через ruff (файл настроек ruff.toml). она ищет реальные ошибки в коде (неопределенные переменные, синтаксис и т.п.), а не придирается к стилю. отчет сохраняется в ruff-report.json
+
+чтобы это заработало в jenkins надо:
+1. добавить credentials типа username with password с id dockerhub-creds (это логин и пароль от docker hub)
+2. на агенте должны быть установлены docker и python3
+
+когда запускаешь job можно задать тег образа (IMAGE_TAG). образы пушатся с тегом latest и еще с номером сборки
+
+еще в пайплайне есть уведомления на почту - после сборки приходит письмо успешно все или нет. адрес задается параметром MAIL_TO, по умолчанию e_nigm@list.ru. для работы почты в самом jenkins должен быть настроен smtp (в Manage Jenkins -> System -> E-mail Notification)
+
+также есть анализ кода через SonarQube (настройки в sonar-project.properties). для этого в jenkins надо:
+1. в Manage Jenkins -> System -> SonarQube servers добавить сервер с именем SonarQube (можно поменять параметром SONAR_ENV)
+2. в Global Tool Configuration добавить SonarScanner с именем SonarScanner (можно поменять параметром SONAR_SCANNER_TOOL)
+
+стадии называются "SonarQube analysis" и "SonarQube Quality Gate". качество по умолчанию не валит сборку (abortPipeline false), но можно поменять
