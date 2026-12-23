@@ -9,8 +9,10 @@ from pydantic import BaseModel
 
 app = FastAPI()
 
-# путь к базе данных
-db_file = "/app/data/todo.db"
+# путь к базе данных (по умолчанию /app/data, можно поменять переменной окружения DATA_DIR — удобно для тестов)
+db_dir = os.environ.get("DATA_DIR", "/app/data")
+os.makedirs(db_dir, exist_ok=True)
+db_file = db_dir + "/todo.db"
 
 # создаем таблицу если её нет
 conn = sqlite3.connect(db_file)

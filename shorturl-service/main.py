@@ -4,14 +4,17 @@
 import sqlite3
 import random
 import string
+import os
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel
 
 app = FastAPI()
 
-# наша база данных
-db_file = "/app/data/shorturl.db"
+# наша база данных (по умолчанию /app/data, можно поменять переменной окружения DATA_DIR — удобно для тестов)
+db_dir = os.environ.get("DATA_DIR", "/app/data")
+os.makedirs(db_dir, exist_ok=True)
+db_file = db_dir + "/shorturl.db"
 
 # создаем таблицу если её ещё нет
 conn = sqlite3.connect(db_file)
