@@ -69,6 +69,15 @@ curl -L http://localhost:8001/a1b2c3
 
 документация: http://localhost:8001/docs
 
+## тесты
+
+у обоих сервисов есть юнит-тесты (файлы test_todo.py и test_shorturl.py). запустить можно так:
+
+cd todo-service && python -m pytest test_todo.py -v
+cd shorturl-service && python -m pytest test_shorturl.py -v
+
+ещё настроен gitlab ci (файл .gitlab-ci.yml), поэтому при пуше в gitlab тесты запускаются автоматически
+
 ## про данные
 
 оба сервиса хранят все в sqlite. файл базы лежит в /app/data внутри контейнера, а эта папка подключена как именованный том (todo_data и shorturl_data). поэтому если контейнер перезапустить данные не пропадут - проверил локально

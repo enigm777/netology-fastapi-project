@@ -1,0 +1,30 @@
+# CI для GitLab: запускает юнит-тесты при пуше и в merge request
+stages:
+  - test
+
+# общие настройки для всех job'ов
+default:
+  image: python:3.12-slim
+  # кэшируем pip чтобы не качать зависимости заново каждый раз
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - .cache/pip
+  before_script:
+    - export PIP_CACHE_DIR=.cache/pip
+
+# тесты todo-сервиса
+test-todo:
+  stage: test
+  script:
+    - cd todo-service
+    - python -m pip install --no-cache-dir -r requirements.txt
+    - python -m pytest test_todo.py -v
+
+# тесты shorturl-сервиса
+test-shorturl:
+  stage: test
+  script:
+    - cd shorturl-service
+    - python -m pip install --no-cache-dir -r requirements.txt
+    - python -m pytest test_shorturl.py -v
